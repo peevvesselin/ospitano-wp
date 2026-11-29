@@ -257,10 +257,10 @@ add_filter(
 		$page   = $pid ? get_permalink( $pid ) : home_url( '/' );
 		$link   = add_query_arg(
 			array(
-				'mphb_check_in_date'  => $in,
-				'mphb_check_out_date' => $out,
-				'mphb_adults'         => $adults,
-				'mphb_children'       => $children,
+				'in'       => $in,
+				'out'      => $out,
+				'adults'   => $adults,
+				'children' => $children,
 			),
 			$page
 		);

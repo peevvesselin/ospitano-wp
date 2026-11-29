@@ -34,6 +34,11 @@ Shortcode options: `[ospitano_booking hotel="your-code" lang="en"]`.
 
 == Changelog ==
 
+= 1.6.0 =
+* Room pages are the plugin's own post type (ospitano_room) with amenities (ospitano_room_amenity); addresses stay the same.
+* Booking links use in, out, adults and children.
+* The export from another booking plugin and the "Replace" setting are removed: the site books on OSPITANO.
+
 = 1.5.0 =
 * Mila books salon and SPA appointments in the chat: finds free times (and the next free days when one is full), books with a specialist or anyone, takes visit card and voucher codes, gives the payment link when a deposit is due, and puts the guest on the waiting list.
 * [ospitano_spa category="..."] shows one group of services only.

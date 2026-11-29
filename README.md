@@ -9,11 +9,11 @@ All booking logic lives in the OSPITANO platform; this plugin holds no prices, a
 
 Build a release zip: `git archive --prefix=ospitano-booking/ -o ospitano-booking.zip HEAD`.
 
-## Преместване от MotoPress
+## Страници на стаите
 
-Ако на сайта има данни от MotoPress Hotel Booking, в Настройки → OSPITANO Booking се появява бутон „Download export“.
-Той сваля един JSON файл (`ospitano-import/1`) с типовете стаи, стаите, сезонните цени, услугите и резервациите.
-Същото от командния ред: `wp ospitano export --file=hotel.json`. Само чете базата и не променя нищо на сайта.
+Страниците на стаите са тип публикация `ospitano_room` (адрес `/accommodation/<стая>/`), а удобствата са `ospitano_room_amenity`.
+Под текста на всяка страница се показва кутията на OSPITANO: цена „от“, календар на свободните дни и резервация.
+Търсене, резултати и плащане: шорткодове `[ospitano_search]`, `[ospitano_results]`, `[ospitano_checkout]`, `[ospitano_rooms]`.
 
 ## SPA
 

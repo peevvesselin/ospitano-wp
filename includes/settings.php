@@ -38,7 +38,6 @@ add_action(
 						'lang'     => in_array( $lang, array( 'auto', 'bg', 'en', 'ro', 'de', 'ru' ), true ) ? $lang : 'auto',
 						'accent'   => sanitize_hex_color( $input['accent'] ?? '' ) ?: '',
 						'button'        => empty( $input['button'] ) ? '' : '1',
-						'replace'       => in_array( $input['replace'] ?? 'off', array( 'off', 'preview', 'live' ), true ) ? $input['replace'] : 'off',
 						'results_page'  => absint( $input['results_page'] ?? 0 ),
 						'checkout_page' => absint( $input['checkout_page'] ?? 0 ),
 						'terms_page'    => absint( $input['terms_page'] ?? 0 ),
@@ -106,7 +105,7 @@ function ospitano_booking_settings_page() {
 								array(
 									'name'              => 'ospitano_booking[' . esc_attr( $key ) . ']',
 									'selected'          => (int) $s[ $key ],
-									'show_option_none'  => __( '— same as the old booking plugin —', 'ospitano-booking' ),
+									'show_option_none'  => __( '— choose a page —', 'ospitano-booking' ),
 									'option_none_value' => '0',
 									'post_status'       => array( 'publish', 'private' ),
 								)
@@ -115,21 +114,6 @@ function ospitano_booking_settings_page() {
 						}
 						?>
 					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="osp-replace"><?php esc_html_e( 'Replace the old booking plugin', 'ospitano-booking' ); ?></label></th>
-					<td><select id="osp-replace" name="ospitano_booking[replace]">
-						<?php
-						foreach ( array(
-							'off'     => __( 'Off: visitors and you see the old booking', 'ospitano-booking' ),
-							'preview' => __( 'Preview: only administrators, after opening a page with ?ospitano_preview=1', 'ospitano-booking' ),
-							'live'    => __( 'Live: everyone sees the OSPITANO booking', 'ospitano-booking' ),
-						) as $code => $label ) {
-							printf( '<option value="%s"%s>%s</option>', esc_attr( $code ), selected( $s['replace'], $code, false ), esc_html( $label ) );
-						}
-						?>
-					</select>
-					<p class="description"><?php esc_html_e( 'Shows the OSPITANO search, results and checkout in place of the old plugin\'s, on the same pages and in the same design. Nothing in the pages is edited, so "Off" brings the old booking back at once.', 'ospitano-booking' ); ?></p></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="osp-core"><?php esc_html_e( 'Platform address', 'ospitano-booking' ); ?></label></th>
@@ -162,11 +146,6 @@ function ospitano_booking_settings_page() {
 			<?php else : ?>
 				<p><a class="button button-primary" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ospitano_connect' ), 'ospitano_connect' ) ); ?>"><?php esc_html_e( 'Connect the assistants', 'ospitano-booking' ); ?></a></p>
 			<?php endif; ?>
-		<?php endif; ?>
-		<?php if ( ospitano_migrate_available() ) : ?>
-			<h2><?php esc_html_e( 'Move your existing bookings', 'ospitano-booking' ); ?></h2>
-			<p><?php esc_html_e( 'This site has room types, rates and bookings from another booking plugin. Download them as one file and send it to OSPITANO to import. Nothing on this site is changed.', 'ospitano-booking' ); ?></p>
-			<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ospitano_migrate_export' ), 'ospitano_migrate_export' ) ); ?>"><?php esc_html_e( 'Download export', 'ospitano-booking' ); ?></a></p>
 		<?php endif; ?>
 		<?php if ( $s['hotel'] ) : ?>
 			<h2><?php esc_html_e( 'Preview', 'ospitano-booking' ); ?></h2>

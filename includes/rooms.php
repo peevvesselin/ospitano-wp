@@ -2,9 +2,8 @@
 /**
  * Room pages.
  *
- * A site that moved here from another booking plugin keeps its room pages: same address, text and photos.
- * When that plugin is switched off, we keep its room post type and its shortcodes alive, so nothing on the
- * site breaks, and every room page gets the OSPITANO box: price "from", a live availability calendar and booking.
+ * Room pages are a post type of this plugin (address /accommodation/<room>/), with their own text and photos.
+ * Every room page gets the OSPITANO box: price "from", a live availability calendar and booking.
  *
  * The box also works on any page with [ospitano_room type="ID"].
  *
@@ -13,20 +12,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** Post type and taxonomy of the previous booking plugin that hold the room pages. */
-const OSPITANO_ROOM_PT  = 'mphb_room_type';
-const OSPITANO_ROOM_TAX = 'mphb_room_type_facility';
+/** Post type and taxonomy that hold the room pages. */
+const OSPITANO_ROOM_PT  = 'ospitano_room';
+const OSPITANO_ROOM_TAX = 'ospitano_room_amenity';
 
-/** True while the previous booking plugin is still running (it then owns the room pages). */
-function ospitano_rooms_old_plugin_active() {
-	return class_exists( 'HotelBookingPlugin' ) || function_exists( 'MPHB' );
-}
-
-/* Keep the room pages online once the previous plugin is switched off. */
+/* The room pages. */
 add_action(
 	'init',
 	function () {
-		if ( ospitano_rooms_old_plugin_active() || post_type_exists( OSPITANO_ROOM_PT ) ) {
+		if ( post_type_exists( OSPITANO_ROOM_PT ) ) {
 			return;
 		}
 		register_post_type(
@@ -57,35 +51,13 @@ add_action(
 				'rewrite'      => false,
 			)
 		);
-		// The address was in use before: make sure WordPress knows it after the switch.
+		// Make sure WordPress knows the address after an update.
 		if ( get_option( 'ospitano_rooms_flushed' ) !== OSPITANO_BOOKING_VERSION ) {
 			update_option( 'ospitano_rooms_flushed', OSPITANO_BOOKING_VERSION, false );
 			add_action( 'wp_loaded', 'flush_rewrite_rules' );
 		}
 	},
 	20
-);
-
-/* The previous plugin's booking shortcodes keep showing our parts after it is switched off. */
-add_action(
-	'init',
-	function () {
-		if ( ospitano_rooms_old_plugin_active() ) {
-			return;
-		}
-		foreach ( ospitano_site_replaced_tags() + array( 'mphb_rooms' => 'rooms' ) as $tag => $kind ) {
-			if ( ! shortcode_exists( $tag ) ) {
-				add_shortcode( $tag, fn() => ospitano_site_part( $kind ) );
-			}
-		}
-		// Its other shortcodes (room lists, single parts) are drawn by us on the room page or have no use any more.
-		foreach ( array( 'mphb_room', 'mphb_availability_calendar', 'mphb_booking_form', 'mphb_services', 'mphb_service', 'mphb_rates', 'mphb_booking_confirmation', 'mphb_account', 'mphb_booking_cancellation', 'mphb_search_results_page', 'mphb_payment_request_checkout' ) as $tag ) {
-			if ( ! shortcode_exists( $tag ) ) {
-				add_shortcode( $tag, '__return_empty_string' );
-			}
-		}
-	},
-	30
 );
 
 /** The platform's room type for a room page, in the page's language. */
@@ -161,11 +133,11 @@ function ospitano_rooms_lang() {
 	return '' !== $l ? $l : ospitano_booking_language( ospitano_booking_settings()['lang'] );
 }
 
-/* Room pages: add the box under the room's text once the previous plugin is off. */
+/* Room pages: add the box under the room's text. */
 add_filter(
 	'the_content',
 	function ( $content ) {
-		if ( ospitano_rooms_old_plugin_active() || ! is_singular( OSPITANO_ROOM_PT ) || get_the_ID() !== get_queried_object_id() || doing_filter( 'get_the_excerpt' ) || false !== strpos( $content, 'data-ospitano="room"' ) ) {
+		if ( ! is_singular( OSPITANO_ROOM_PT ) || get_the_ID() !== get_queried_object_id() || doing_filter( 'get_the_excerpt' ) || false !== strpos( $content, 'data-ospitano="room"' ) ) {
 			return $content;
 		}
 		$lang = ospitano_rooms_lang();

@@ -34,6 +34,9 @@ Shortcode options: `[ospitano_booking hotel="your-code" lang="en"]`.
 
 == Changelog ==
 
+= 1.7.0 =
+* Mila takes the card payment right in the chat: after book_room the chat window shows the secure Stripe form (cards, Apple Pay, Google Pay); the model never sees it.
+
 = 1.6.0 =
 * Room pages are the plugin's own post type (ospitano_room) with amenities (ospitano_room_amenity); addresses stay the same.
 * Booking links use in, out, adults and children.

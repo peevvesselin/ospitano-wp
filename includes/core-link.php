@@ -418,6 +418,11 @@ add_filter(
 			'guest_notes'    => sanitize_textarea_field( $input['notes'] ?? '' ),
 			'payment_method' => ! empty( $input['pay_at_hotel'] ) ? 'hotel' : 'card',
 		);
+		// The chat window can show the card form itself: the guest pays without leaving the conversation.
+		$in_chat = ! empty( $ctx['pay_ui'] ) && empty( $input['pay_at_hotel'] );
+		if ( $in_chat ) {
+			$body['pay_in_chat'] = true;
+		}
 		$b = ospitano_core_request( 'POST', $base . '/bookings', $body );
 		if ( is_wp_error( $b ) ) {
 			$d    = $b->get_error_data();
@@ -433,6 +438,34 @@ add_filter(
 		}
 		$bk  = $b['data'] ?? array();
 		$pay = $b['payment'] ?? null;
+		if ( is_array( $pay ) && ! empty( $pay['client_secret'] ) && ! empty( $pay['publishable_key'] ) ) {
+			// The card form goes to the chat window, never to the model: it only hears that the form is shown.
+			ospitano_chat_payment(
+				array(
+					'reference'       => (string) ( $bk['reference'] ?? '' ),
+					'client_secret'   => (string) $pay['client_secret'],
+					'publishable_key' => (string) ( $pay['publishable_key'] ?? '' ),
+					'stripe_account'  => $pay['stripe_account'] ?? null,
+					'amount_cents'    => (int) ( $pay['amount_cents'] ?? 0 ),
+					'total_cents'     => (int) ( $bk['total_cents'] ?? 0 ),
+					'currency'        => (string) ( $pay['currency'] ?? 'EUR' ),
+					'pay_by'          => (string) ( $pay['pay_by'] ?? '' ),
+					'return_url'      => (string) ( $pay['return_url'] ?? '' ),
+					'email'           => $email,
+					'lang'            => ospitano_chat_lang( $ctx ),
+				)
+			);
+			return array(
+				'ok'              => true,
+				'reference'       => $bk['reference'] ?? '',
+				'status'          => $bk['status'] ?? '',
+				'total_eur'       => isset( $bk['total_cents'] ) ? round( $bk['total_cents'] / 100, 2 ) : null,
+				'due_now_eur'     => isset( $bk['due_now_cents'] ) ? round( $bk['due_now_cents'] / 100, 2 ) : null,
+				'payment_in_chat' => true,
+				'pay_by'          => ! empty( $pay['pay_by'] ) ? wp_date( 'd.m.Y H:i', strtotime( $pay['pay_by'] ) ) : null,
+				'note'            => 'Под твоето съобщение чатът показва защитена форма за плащане с карта (Stripe, също Apple Pay и Google Pay). Кажи номера на резервацията, сумата за плащане сега (due_now_eur) и че гостът плаща във формата отдолу, без да излиза от чата, до pay_by (местно време), иначе стаята се освобождава. Потвърждението идва на имейла веднага след плащането. Не давай линк за плащане и не искай данни от картата в чата.',
+			);
+		}
 		return array(
 			'ok'           => true,
 			'reference'    => $bk['reference'] ?? '',
@@ -446,4 +479,27 @@ add_filter(
 	},
 	10,
 	4
+);
+
+/**
+ * The card form for a booking just made in the chat, handed to the chat window beside the reply
+ * (Mila reads it through the osp_ai_chat_extra filter). Never part of what the model sees.
+ */
+function ospitano_chat_payment( $set = null ) {
+	static $pay = null;
+	if ( null !== $set ) {
+		$pay = $set;
+	}
+	return $pay;
+}
+
+add_filter(
+	'osp_ai_chat_extra',
+	function ( $extra ) {
+		$pay = ospitano_chat_payment();
+		if ( $pay && '' !== $pay['publishable_key'] ) {
+			$extra['pay'] = $pay;
+		}
+		return $extra;
+	}
 );
